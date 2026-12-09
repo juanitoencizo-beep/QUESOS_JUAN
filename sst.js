@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  /* =====================================================
+     1. MATRIZ DE PELIGROS CON FILTROS
+     Cada peligro es un objeto. Agrega o cambia filas aquí.
+     ===================================================== */
   const peligros = [
     { peligro: "Piso mojado en zona de cuajado", area: "Producción", clasificacion: "Condiciones de seguridad", riesgo: "Alto", control: "Piso antideslizante, señalización y calzado adecuado" },
     { peligro: "Quemaduras en la pasteurización", area: "Producción", clasificacion: "Condiciones de seguridad", riesgo: "Alto", control: "Guantes térmicos y procedimiento de manejo de calderas" },
@@ -23,7 +27,7 @@
   const $cuerpo = document.getElementById('cuerpoMatriz');
   const $estadoMatriz = document.getElementById('estadoMatriz');
 
-  
+  // Llena un <select> con opciones
   function llenarSelect(select, opciones) {
     opciones.forEach(valor => {
       const op = document.createElement('option');
@@ -33,7 +37,7 @@
     });
   }
 
-  
+  // Valores únicos de una propiedad: ["Producción", "Cuarto frío", ...]
   const unicos = prop => [...new Set(peligros.map(p => p[prop]))];
 
   llenarSelect($fRiesgo, ['Alto', 'Medio', 'Bajo']);
@@ -41,7 +45,8 @@
   llenarSelect($fClase, unicos('clasificacion'));
 
   function pintarMatriz() {
-    
+    // .filter() deja solo las filas que cumplen los 3 filtros
+    // (si un filtro está vacío "", esa condición no se aplica)
     const lista = peligros.filter(p =>
       (!$fRiesgo.value || p.riesgo === $fRiesgo.value) &&
       (!$fArea.value || p.area === $fArea.value) &&
@@ -63,126 +68,24 @@
 
   [$fRiesgo, $fArea, $fClase].forEach(s => s.addEventListener('change', pintarMatriz));
   pintarMatriz();
-  const rutinas = {
-    "Manos": [
-      "Abre y cierra los puños 10 veces.",
-      "Gira las muñecas 10 veces hacia cada lado.",
-      "Estira cada dedo con suavidad durante 10 segundos.",
-      "Junta las palmas frente al pecho y empuja 15 segundos."
-    ],
-    "Tronco": [
-      "Sentado y con la espalda recta, gira el tronco a la derecha 15 segundos.",
-      "Repite hacia la izquierda 15 segundos.",
-      "Entrelaza las manos y estira los brazos hacia arriba 15 segundos.",
-      "Levántate y camina un minuto."
-    ],
-    "Vista": [
-      "Mira algo a 6 metros durante 20 segundos.",
-      "Parpadea despacio 10 veces.",
-      "Mueve los ojos a los lados sin mover la cabeza.",
-      "Cubre los ojos con las palmas 20 segundos."
-    ]
-  };
 
-  const $tabs = document.getElementById('tabsPausas');
-  const $rutina = document.getElementById('rutina');
-
-  function mostrarRutina(nombre) {
-    
-    $tabs.querySelectorAll('button').forEach(b =>
-      b.classList.toggle('activa', b.textContent === nombre));
-
-    $rutina.innerHTML = `<h3>Rutina para ${nombre.toLowerCase()}</h3>
-      <ol>${rutinas[nombre].map(paso => `<li>${paso}</li>`).join('')}</ol>`;
-  }
-
-  Object.keys(rutinas).forEach(nombre => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = nombre;
-    b.addEventListener('click', () => mostrarRutina(nombre));
-    $tabs.appendChild(b);
-  });
-  $rutina.addEventListener('click', e => {
-    const li = e.target.closest('li');
-    if (li) li.classList.toggle('hecho');
-  });
-
-  mostrarRutina('Manos');
-  const $reloj = document.getElementById('reloj');
-  const $fase = document.getElementById('faseFatiga');
-  const $tiempo = document.getElementById('tiempoFatiga');
-  const $msg = document.getElementById('mensajeFatiga');
-  const $btn = document.getElementById('btnFatiga');
-  const $prueba = document.getElementById('modoPrueba');
-
-  let fase = 'trabajo';
-  let restante = 0;
-  let intervalo = null;
-
-  const duracionTrabajo = () => ($prueba.checked ? 10 : 20 * 60);
-  const DURACION_DESCANSO = 20;
-
-  function formato(seg) {
-    const m = String(Math.floor(seg / 60)).padStart(2, '0');
-    const s = String(seg % 60).padStart(2, '0');
-    return `${m}:${s}`;
-  }
-
-  function mostrarFatiga() {
-    $tiempo.textContent = formato(restante);
-    $reloj.classList.toggle('descanso', fase === 'descanso');
-    if (fase === 'descanso') {
-      $fase.textContent = '👀 ¡Descanso visual!';
-      $msg.textContent = 'Mira algo a 6 metros de distancia.';
-    } else {
-      $fase.textContent = '💻 Trabajando';
-      $msg.textContent = 'Próximo descanso visual en...';
-    }
-  }
-
-  function tick() {
-    restante--;
-    if (restante < 0) {
-      
-      fase = fase === 'trabajo' ? 'descanso' : 'trabajo';
-      restante = fase === 'trabajo' ? duracionTrabajo() : DURACION_DESCANSO;
-    }
-    mostrarFatiga();
-  }
-
-  $btn.addEventListener('click', () => {
-    if (intervalo) {
-      
-      clearInterval(intervalo);
-      intervalo = null;
-      fase = 'trabajo';
-      restante = duracionTrabajo();
-      mostrarFatiga();
-      $fase.textContent = 'Detenido';
-      $btn.textContent = 'Iniciar';
-    } else {
-      fase = 'trabajo';
-      restante = duracionTrabajo();
-      mostrarFatiga();
-      intervalo = setInterval(tick, 1000);   
-      $btn.textContent = 'Detener';
-    }
-  });
-
-  $prueba.addEventListener('change', () => {
-    if (!intervalo) $tiempo.textContent = formato(duracionTrabajo());
-  });
-
+  /* =====================================================
+     3. GALERÍA ANTES / DESPUÉS (20 fotos)
+     Guarda tus fotos en una carpeta "img" con estos nombres:
+     peligro01-antes.jpg, peligro01-despues.jpg ... peligro20-despues.jpg
+     Cambia los títulos en el arreglo "titulos".
+     ===================================================== */
   const titulos = Array.from({ length: 20 }, (_, i) => `Peligro ${i + 1}`);
-const fotos = titulos.map((titulo, i) => {
-  const n = String(i + 1).padStart(2, '0');
-  return {
-    titulo,
-    antes: encodeURI(`imagenes/peligro${n}-antes (${i + 1}).jpeg`),
-    despues: `imagenes/peligro${n}-despues.jpeg`
-  };
-});
+
+  const fotos = titulos.map((titulo, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    return {
+      titulo,
+      antes: encodeURI(`imagenes/peligro${n}-antes (${i + 1}).jpeg`),
+      despues: `imagenes/peligro${n}-despues.jpeg`
+    };
+  });
+
   const $grid = document.getElementById('galeriaGrid');
 
   $grid.innerHTML = fotos.map((f, i) => `
@@ -194,14 +97,15 @@ const fotos = titulos.map((titulo, i) => {
       <button type="button" class="btn-foto">Ver después</button>
     </article>`).join('');
 
-  
+  // Si una imagen no carga, muestra el cuadro con el nombre del archivo.
+  // (el evento "error" no sube por el DOM, por eso se usa true = captura)
   $grid.addEventListener('error', e => {
     if (e.target.tagName === 'IMG') {
       e.target.closest('.espacio-img').classList.add('sin-imagen');
     }
   }, true);
 
-
+  // Un solo "click" para los 20 botones
   $grid.addEventListener('click', e => {
     const boton = e.target.closest('.btn-foto');
     if (!boton) return;
