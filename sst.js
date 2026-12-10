@@ -81,8 +81,8 @@
     const n = String(i + 1).padStart(2, '0');
     return {
       titulo,
-      antes: encodeURI(`imagenes/peligro${n}-antes (${i + 1}).jpeg`),
-      despues: `imagenes/peligro${n}-despues.jpeg`
+      antes: encodeURI(`peligro${n}-antes (${i + 1}).jpeg`),
+      despues: `peligro${n}-despues.jpeg`
     };
   });
 
